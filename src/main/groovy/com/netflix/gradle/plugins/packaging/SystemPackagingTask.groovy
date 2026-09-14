@@ -475,7 +475,7 @@ abstract class SystemPackagingTask extends OsPackageAbstractArchiveTask {
 
     @Input
     @Optional
-    List getDirectories() { getExten().getDirectories().getOrElse([]) }
+    List getDirectories() { getExten().getDirectories() }
     def directory(String path) { getExten().directory(path) }
     def directory(String path, boolean addParents) { getExten().directory(path, addParents) }
     def directory(String path, int permissions) { getExten().directory(path, permissions) }
@@ -726,7 +726,7 @@ abstract class SystemPackagingTask extends OsPackageAbstractArchiveTask {
     @Input
     @Optional
     List<Directory> getAllDirectories() {
-        return getDirectories() + (parentExten?.getDirectories()?.getOrElse([]) ?: [])
+        return getDirectories() + (parentExten?.getDirectories() ?: [])
     }
 
     @Override

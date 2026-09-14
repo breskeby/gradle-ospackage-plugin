@@ -171,6 +171,41 @@ task buildRpm(type: Rpm) {
 
     }
 
+    def "can register directory entries from eachFile callbacks at execution time"() {
+        // Regression test: directory() must remain callable while the task executes (e.g. from an
+        // eachFile callback registering intermediate directories), after Gradle finalizes Property values.
+        given:
+        File libDir = new File(projectDir, 'lib')
+        libDir.mkdirs()
+        new File(libDir, 'a.java').text = "public class A { }"
+        buildFile << '''
+plugins {
+    id 'com.netflix.nebula.rpm'
+}
+
+task buildRpm(type: Rpm) {
+    packageName = 'execution-time-dirs'
+    version = '1.0'
+    addParentDirs = false
+    def packagingTask = delegate
+    from('lib') {
+        into '/usr/share/myproduct/lib'
+        eachFile { fcp ->
+            packagingTask.directory('/usr/share/myproduct/lib', 0755)
+        }
+    }
+}
+'''
+
+        when:
+        runTasks('buildRpm')
+
+        then:
+        def scanFiles = Scanner.scan(file('build/distributions/execution-time-dirs-1.0.noarch.rpm')).files
+        scanFiles*.name.contains('./usr/share/myproduct/lib')
+        scanFiles*.name.contains('./usr/share/myproduct/lib/a.java')
+    }
+
     def 'filter_expression'() {
         given:
         File appleFile = new File(projectDir, 'src/apple')

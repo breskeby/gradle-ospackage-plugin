@@ -340,9 +340,13 @@ class SystemPackagingExtension {
     @Optional
     final ListProperty<Dependency> provides = objects.listProperty(Dependency)
 
+    // Deliberately a plain mutable list rather than a ListProperty: consumers (e.g. the Elasticsearch
+    // distribution build) register additional directory entries from eachFile callbacks while the task
+    // is executing, after Gradle has finalized all Property values. A ListProperty would fail with
+    // "property 'exten.directories' is final and cannot be changed". Matches pre-Property upstream behavior.
     @Input
     @Optional
-    final ListProperty<Directory> directories = objects.listProperty(Directory)
+    List<Directory> directories = new ArrayList<Directory>()
 
     // Map Property
     @Input
@@ -413,7 +417,7 @@ class SystemPackagingExtension {
     ListProperty<Dependency> getBreaks() { breaks }
     ListProperty<Dependency> getReplaces() { replaces }
     ListProperty<Dependency> getProvides() { provides }
-    ListProperty<Directory> getDirectories() { directories }
+    List<Directory> getDirectories() { directories }
     MapProperty<String, String> getCustomFields() { customFields }
 
     // Convenience methods for backward compatibility (v13.0 recommended API design)
